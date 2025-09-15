@@ -1,19 +1,21 @@
-# Start from official n8n image
+# Use the official n8n base image (Alpine-based)
 FROM n8nio/n8n:latest
 
-# Install dependencies required for Chromium
+# Switch to root to install packages
 USER root
 
-RUN apt-get update && \
-    apt-get install -y wget gnupg ca-certificates fonts-liberation \
-    libappindicator3-1 libasound2 libatk-bridge2.0-0 libatk1.0-0 \
-    libcups2 libdbus-1-3 libgdk-pixbuf2.0-0 libnspr4 libnss3 \
-    libx11-xcb1 libxcomposite1 libxdamage1 libxrandr2 xdg-utils \
-    chromium && \
-    rm -rf /var/lib/apt/lists/*
+# Install Chromium + required dependencies on Alpine
+RUN apk update && \
+    apk add --no-cache \
+      chromium \
+      nss \
+      freetype \
+      harfbuzz \
+      ca-certificates \
+      ttf-freefont && \
+    # Puppeteer expects Google Chrome binary name
+    ln -s /usr/bin/chromium-browser /usr/bin/google-chrome-stable
 
-# Puppeteer expects "google-chrome-stable", so symlink it
-RUN ln -s /usr/bin/chromium /usr/bin/google-chrome-stable
-
-# Switch back to node user
+# Switch back to node user for n8n
 USER node
+
